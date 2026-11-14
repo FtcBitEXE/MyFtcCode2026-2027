@@ -470,11 +470,25 @@ public class DriveTrain {
         global.Bleft = hardwareMap.get(DcMotorEx.class,"Bleft");
         global.Bright = hardwareMap.get(DcMotorEx.class,"Bright");
         global.Intake = hardwareMap.get(DcMotorEx.class,"Intake");
-        global.Launch1 = hardwareMap.get(DcMotorEx.class,"Launch1");
-        global.Launch2 = hardwareMap.get(DcMotorEx.class,"Launch2");
+        global.Launch1 = hardwareMap.get(DcMotorEx.class,"LaunchL");
+        global.Launch2 = hardwareMap.get(DcMotorEx.class,"LaunchR");
         global.Transfer = hardwareMap.get(DcMotorEx.class,"Transfer");
         global.Rflower = hardwareMap.get(Servo.class, "Rflower");
         global.Lflower = hardwareMap.get(Servo.class, "Lflower");
+        /*
+        CONTROL HUB
+            PORT 0 - Front Left (FL)
+            PORT 1 - Front Right (FR)
+            PORT 2 - Back Left (BL)
+            PORT 3 - Back Right (BR)
+        EXPANSION HUB
+            PORT 0 - Intake (IN)
+            PORT 1 - Transfer (TS)
+            PORT 2 - Launcher Left (LNL)
+            PORT 3 - Launcher Right (LNR)
+
+
+        */
         //Sets direction to reverse (mecanum wheels, flower machiney thing)
         global.Fright.setDirection(DcMotorSimple.Direction.REVERSE);
         global.Bright.setDirection(DcMotorSimple.Direction.REVERSE);
