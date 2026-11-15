@@ -27,6 +27,11 @@ public class Global {
     public static Servo Rflower;
 
     public static Servo Lflower;
+
+
+    public static Servo Rblocker;
+
+    public static Servo Lblocker;
     public static IMU imu;
     public static Limelight3A limelight;
     public static final double TICKS_PER_REV   = 537.7;    // goBILDA 5203 13.7:1

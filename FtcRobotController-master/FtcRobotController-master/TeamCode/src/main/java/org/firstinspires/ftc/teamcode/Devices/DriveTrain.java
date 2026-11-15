@@ -171,30 +171,42 @@ public class DriveTrain {
         global.Bleft.setPower(y - x + rx);
         global.Bright.setPower(y + x - rx);
 
+/*
         if (gamepad1.right_trigger > 0.2) {
-            global.Intake.setPower(0.5); // INTAKE IN
+            global.Intake.setPower(0.5);
+            global.Transfer.setPower(0.5);// INTAKE IN
         } else if (gamepad1.left_trigger > 0.2) {
-            global.Intake.setPower(-0.75); // INTAKE OUT. Outtake?
+            global.Intake.setPower(-0.75);
+            global.Transfer.setPower(-0.75);// INTAKE OUT. Outtake?
         } else {
             global.Intake.setPower(0);
-        }
-
+            global.Intake.setPower(0);
+        }*/
+/*
         if (gamepad2.right_trigger > 0.2) {
             global.Transfer.setPower(0.5); // TRANSFER IN
         } else if (gamepad2.left_trigger > 0.2) {
             global.Transfer.setPower(-0.75); // TRANSFER OUT. Ounsfer...? Ounsfer.
         } else {
             global.Transfer.setPower(0);
-        }
-
+        }*/
+/*
         if (gamepad1.right_bumper) {
-            global.Rflower.setPosition(1);
-            global.Lflower.setPosition(1); //Flower thingymajigy down
+            global.Rflower.setPosition(1);//Flower thingymajigy up. On? In? Up? Working.
+            global.Lflower.setPosition(1);
         } else {
-            global.Rflower.setPosition(0);
-            global.Lflower.setPosition(0); //Flower thingymajigy up. On? In? Up? Working.
+            global.Rflower.setPosition(0);//Flower thingymajigy down
+            global.Lflower.setPosition(0);
         }
 
+        if (gamepad2.right_bumper) {
+            global.Rblocker.setPosition(1);
+            global.Lblocker.setPosition(1); //Shot blocker up
+        } else {
+            global.Rblocker.setPosition(0);
+            global.Lblocker.setPosition(0); //Shot blocker down
+        }*/
+/*
         if (gamepad2.right_bumper && !global.lastLaunch) {
             global.launcherOn = !global.launcherOn; // Flip the state (true -> false or false -> true)
         }
@@ -207,7 +219,7 @@ public class DriveTrain {
         } else {
             global.Launch1.setPower(0);
             global.Launch2.setPower(0);
-        }
+        }*/
     }
 
     public static void driveTeleOpLimelight(double y, double  x, double rx) {
@@ -470,11 +482,13 @@ public class DriveTrain {
         global.Bleft = hardwareMap.get(DcMotorEx.class,"Bleft");
         global.Bright = hardwareMap.get(DcMotorEx.class,"Bright");
         global.Intake = hardwareMap.get(DcMotorEx.class,"Intake");
-        global.Launch1 = hardwareMap.get(DcMotorEx.class,"LaunchL");
-        global.Launch2 = hardwareMap.get(DcMotorEx.class,"LaunchR");
+        //global.Launch1 = hardwareMap.get(DcMotorEx.class,"LaunchL");
+        //global.Launch2 = hardwareMap.get(DcMotorEx.class,"LaunchR");
         global.Transfer = hardwareMap.get(DcMotorEx.class,"Transfer");
-        global.Rflower = hardwareMap.get(Servo.class, "Rflower");
+        /*global.Rflower = hardwareMap.get(Servo.class, "Rflower");
         global.Lflower = hardwareMap.get(Servo.class, "Lflower");
+        global.Rblocker = hardwareMap.get(Servo.class, "Rblocker");*/
+        global.Lblocker = hardwareMap.get(Servo.class, "Lblocker");
         /*
         CONTROL HUB
             PORT 0 - Front Left (FL)
@@ -486,14 +500,13 @@ public class DriveTrain {
             PORT 1 - Transfer (TS)
             PORT 2 - Launcher Left (LNL)
             PORT 3 - Launcher Right (LNR)
-
-
         */
         //Sets direction to reverse (mecanum wheels, flower machiney thing)
         global.Fright.setDirection(DcMotorSimple.Direction.REVERSE);
         global.Bright.setDirection(DcMotorSimple.Direction.REVERSE);
-        global.Lflower.setDirection(Servo.Direction.REVERSE);
-        global.Launch2.setDirection(DcMotorSimple.Direction.REVERSE);
+        /*global.Lflower.setDirection(Servo.Direction.REVERSE);
+        global.Lblocker.setDirection(Servo.Direction.REVERSE);*/
+        //global.Launch2.setDirection(DcMotorSimple.Direction.REVERSE);
         //Motor stuff ig (thanks to CJ :))))
         for (DcMotorEx m : new DcMotorEx[]{global.Fleft, global.Fright, global.Bleft, global.Bright}) {
             m.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -506,11 +519,11 @@ public class DriveTrain {
             throw new NullPointerException("Limelight named 'limelight' not found in hardwareMap");
         }*/
         // IMU init
-        global.imu = hardwareMap.get(IMU.class, "imu");
+        /*global.imu = hardwareMap.get(IMU.class, "imu");
         RevHubOrientationOnRobot orientation = new RevHubOrientationOnRobot(
                 RevHubOrientationOnRobot.LogoFacingDirection.UP,
                 RevHubOrientationOnRobot.UsbFacingDirection.FORWARD);
-        global.imu.initialize(new IMU.Parameters(orientation));
+        global.imu.initialize(new IMU.Parameters(orientation));*/
     }
     //-strafe is strafeLeft, strafe is strafeRight
     public static void strafe(double power, int ticks){
@@ -528,8 +541,8 @@ public class DriveTrain {
         global.Bright.setPower(power);
     }
     // forward is forward, -forward is backwards
-    public static void forward(double power, int centimeters){
-        int ticks = (int) (centimeters * Math.round(global.T_TO_D));
+    public static void forward(double power, int ticks){
+        //int ticks = (int) (centimeters * Math.round(global.T_TO_D));
 
         global.Fleft.setTargetPosition(ticks);
         global.Fright.setTargetPosition(ticks);
