@@ -1,0 +1,441 @@
+package org.firstinspires.ftc.robotcontroller.internal;
+
+import android.graphics.Color;
+
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
+import com.qualcomm.robotcore.hardware.NormalizedRGBA;
+import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.SwitchableLight;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
+import java.util.List;
+@TeleOp(name = "CatapultTeleOp1", group = "Linear OpMode")
+public class CatapultTeleOp1 extends LinearOpMode {
+
+    DcMotorEx Fleft, Bleft, Fright, Bright, SpinDexer, Intake;
+    DcMotorEx CatapultMotor;
+    Servo CatapultRelease, myBrakeservo1, myBrakeservo2;
+    private NormalizedColorSensor color_sensor_v3;
+
+    double speedMultiplier = 0.75;
+    int TICKS_PER_CHAMBER = 251;
+    int HALF_CHAMBER = 125;
+    int spinTargetPosition = 0;
+
+    // SPINDEXER PID
+    double Kp = 0.004;
+    double Ki = 0.0;
+    double Kd = 0.0005;
+    double integralSum = 0;
+    ElapsedTime pidTimer = new ElapsedTime();
+    double lastError = 0;
+
+    // CATAPULT TUNING
+
+    int CATAPULT_SHORT_PULLBACK = 300; // Close / Short wind-up
+    int CATAPULT_LONG_PULLBACK = 900; // Far wind-up
+    int Catapult_Pullback_Target = 600; // Current wind-up
+    int CATAPULT_STEP = 25; // Ticks per D-pad tap
+    double CATAPULT_WIND_POWER  = 1.0;   // motor power while cocking back
+
+    // Release servo positions
+    double RELEASE_LOCKED = 0.0;         // pin holds the arm back
+    double RELEASE_OPEN   = 0.5;         // pin releases, arm snaps forward
+
+    // Timing (ms)
+    double WIND_TIMEOUT_MS = 2500;
+    double FIRE_RELEASE_MS = 100;        // how long the release servo stays open
+    double RESET_MS        = 500;        // how long to let the arm settle before re-homing
+
+    enum CatapultState { IDLE, WINDING, FIRING, RESETTING }
+    CatapultState catapultState = CatapultState.IDLE;
+    ElapsedTime catapultTimer = new ElapsedTime();
+
+    String[] chamberContents = {"EMPTY", "EMPTY", "EMPTY"};
+    String[] targetMotif = {"NONE", "NONE", "NONE"};
+
+    float[] hsv_values = new float[3];
+    boolean color_detected_lately = false;
+    double DETECTION_THRESHOLD = 0.05;
+
+    boolean lastToggle = false;
+    boolean isFastMode = false;
+    boolean isHalfway = false;
+    boolean isIndexing = false;
+
+    boolean lastA = false;
+    boolean lastB = false;
+    boolean last2A = false;
+    boolean last2B = false;
+    boolean last2X = false;
+    boolean last2RB = false;
+    boolean last2LB = false;
+    boolean last2RStick = false;
+    boolean last2LStick = false;
+    boolean lastRangeLeft = false;
+    boolean lastRangeRight = false;
+    boolean lastFire = false;
+
+    double CAMERA_TARGET_TX = 7.0;
+
+    @Override
+    public void runOpMode() {
+        Fleft = hardwareMap.get(DcMotorEx.class, "Fleft");
+        Fright = hardwareMap.get(DcMotorEx.class, "Fright");
+        Bleft = hardwareMap.get(DcMotorEx.class, "Bleft");
+        Bright = hardwareMap.get(DcMotorEx.class, "Bright");
+
+        Intake = hardwareMap.get(DcMotorEx.class, "Intake");
+        SpinDexer = hardwareMap.get(DcMotorEx.class, "SpinDexer");
+        CatapultMotor = hardwareMap.get(DcMotorEx.class, "CatapultMotor");
+
+        CatapultRelease = hardwareMap.get(Servo.class, "CatapultRelease");
+        myBrakeservo1 = hardwareMap.get(Servo.class, "RightBreak");
+        myBrakeservo2 = hardwareMap.get(Servo.class, "LeftBreak");
+
+        color_sensor_v3 = hardwareMap.get(NormalizedColorSensor.class, "color_sensor_v3");
+
+        Fleft.setDirection(DcMotorSimple.Direction.REVERSE);
+        Bleft.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        SpinDexer.setDirection(DcMotorSimple.Direction.REVERSE);
+        SpinDexer.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        SpinDexer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        // Catapult motor (BRAKE so it can hold the spring back while "loaded")
+        CatapultMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        CatapultMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        CatapultMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        CatapultMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        CatapultRelease.setPosition(RELEASE_LOCKED);
+
+        if (color_sensor_v3 instanceof SwitchableLight) {
+            ((SwitchableLight) color_sensor_v3).enableLight(true);
+        }
+        color_sensor_v3.setGain(2.40f);
+
+        telemetry.addData("Status", "CATAPULT TELEOP INITIALIZED");
+        telemetry.addData("Pullback (ticks)", Catapult_Pullback_Target);
+        telemetry.update();
+
+        waitForStart();
+        pidTimer.reset();
+        catapultTimer.reset();
+
+        while (opModeIsActive()) {
+            // DRIVE
+            double y = -gamepad1.right_stick_y;
+            double x = gamepad1.right_stick_x;
+            double rot = gamepad1.left_stick_x;
+            double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rot), 1);
+            Fleft.setPower(((y + x + rot) / denominator) * speedMultiplier);
+            Fright.setPower(((y - x - rot) / denominator) * speedMultiplier);
+            Bleft.setPower(((y - x + rot) / denominator) * speedMultiplier);
+            Bright.setPower(((y + x - rot) / denominator) * speedMultiplier);
+
+            // SPINDEXER RESET
+            if (gamepad2.dpad_down && gamepad2.right_bumper) {
+                resetSpindexer();
+            }
+
+            // CATAPULT RANGE ADJUST
+            // D-pad LEFT  -> shorter (less pullback)
+            // D-pad RIGHT -> longer  (more pullback)
+            if (gamepad2.dpad_left && !lastRangeLeft) {
+                Catapult_Pullback_Target -= CATAPULT_STEP;
+                if (Catapult_Pullback_Target < CATAPULT_SHORT_PULLBACK) {
+                    Catapult_Pullback_Target = CATAPULT_SHORT_PULLBACK;
+                }
+            }
+            lastRangeLeft = gamepad2.dpad_left;
+
+            if (gamepad2.dpad_right && !lastRangeRight) {
+                Catapult_Pullback_Target += CATAPULT_STEP;
+                if (Catapult_Pullback_Target > CATAPULT_LONG_PULLBACK) {
+                    Catapult_Pullback_Target = CATAPULT_LONG_PULLBACK;
+                }
+            }
+            lastRangeRight = gamepad2.dpad_right;
+
+            // FAST MODE
+            if (gamepad1.dpad_up && !lastToggle) {
+                isFastMode = !isFastMode;
+            }
+            lastToggle = gamepad1.dpad_up;
+
+            // MANUAL CHAMBER
+            if (gamepad1.a && !lastA) manualAdvance();
+            lastA = gamepad1.a;
+
+            if (gamepad1.b && !lastB) manualReverse();
+            lastB = gamepad1.b;
+
+            if (gamepad2.b && !last2B) manualAdvance();
+            last2B = gamepad2.b;
+
+            if (gamepad2.x && !last2X) manualReverse();
+            last2X = gamepad2.x;
+
+            // BRAKES
+            if (gamepad1.x) {
+                myBrakeservo1.setPosition(0.85);
+                myBrakeservo2.setPosition(0.85);
+            } else {
+                myBrakeservo1.setPosition(1);
+                myBrakeservo2.setPosition(1);
+            }
+
+            // HALFWAY / CYCLE (gamepad2 A)
+            if (gamepad2.a && !last2A) {
+                if (!isHalfway) {
+                    spinTargetPosition += HALF_CHAMBER;
+                    isHalfway = true;
+                } else {
+                    cycleChamber();
+                }
+            }
+            last2A = gamepad2.a;
+
+            // Keep spindexer on target
+            runPID();
+
+            // CATAPULT STATE
+            updateCatapult();
+
+            // Flag for color detection index-lockout
+            if (Math.abs(SpinDexer.getCurrentPosition() - spinTargetPosition) < 15) {
+                isIndexing = false;
+            } else {
+                isIndexing = true;
+            }
+
+            // INTAKE
+            if (gamepad1.right_trigger > 0.2) {
+                Intake.setPower(0.6);
+                handleColorDetection();
+            } else if (gamepad1.left_trigger > 0.2) {
+                Intake.setPower(-0.75);
+            } else {
+                Intake.setPower(0);
+            }
+
+            // FIRE
+            if (gamepad2.right_trigger > 0.5 && !lastFire) {
+                requestCatapultFire();
+            }
+            lastFire = gamepad2.right_trigger > 0.5;
+
+            // TELEMETRY
+            telemetry.addData("MODE", isFastMode ? "FAST (Auto-Index)" : "NORMAL");
+            telemetry.addData("Catapult State", catapultState);
+            telemetry.addData("Pullback Target", Catapult_Pullback_Target);
+            telemetry.addData("Pullback Range", CATAPULT_SHORT_PULLBACK + " - " + CATAPULT_LONG_PULLBACK);
+            telemetry.addData("Catapult Enc", CatapultMotor.getCurrentPosition());
+            telemetry.addData("Slot 0", chamberContents[0]);
+            telemetry.addData("Slot 1", chamberContents[1]);
+            telemetry.addData("Slot 2", chamberContents[2]);
+            if (isHalfway) telemetry.addLine("HALFWAY ALIGNED");
+            telemetry.update();
+
+        }
+    }
+
+    // CATAPULT LOGIC
+
+    // Called when the fire trigger is pressed. Only starts if not busy.
+    private void requestCatapultFire() {
+        if (catapultState != CatapultState.IDLE) return;
+        if (Catapult_Pullback_Target <= 0) return;
+
+        // Wind the arm back to the currently selected pullback
+        CatapultMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        CatapultMotor.setTargetPosition(Catapult_Pullback_Target);
+        CatapultMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        CatapultMotor.setPower(CATAPULT_WIND_POWER);
+
+        catapultTimer.reset();
+        catapultState = CatapultState.WINDING;
+    }
+
+    // Runs every loop. Drives the wind -> fire -> reset sequence.
+    private void updateCatapult() {
+        switch (catapultState) {
+            case IDLE:
+                // Keep the pin locked
+                CatapultRelease.setPosition(RELEASE_LOCKED);
+                break;
+
+            case WINDING:
+                // Wait for motor to reach the wind-back target (or timeout)
+                boolean reached = !CatapultMotor.isBusy() ||
+                        Math.abs(CatapultMotor.getCurrentPosition() - Catapult_Pullback_Target) < 15;
+                if (reached || catapultTimer.milliseconds() > WIND_TIMEOUT_MS) {
+                    // Let go of the arm so the spring can do its thing
+                    CatapultMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+                    CatapultMotor.setPower(0);
+                    CatapultRelease.setPosition(RELEASE_OPEN);
+                    catapultTimer.reset();
+                    catapultState = CatapultState.FIRING;
+                }
+                break;
+
+            case FIRING:
+                // Arm is snapping forward. Wait for it to settle.
+                if (catapultTimer.milliseconds() > FIRE_RELEASE_MS) {
+                    catapultTimer.reset();
+                    catapultState = CatapultState.RESETTING;
+                }
+                break;
+
+            case RESETTING:
+                // Re-lock the pin, then re-zero the encoder (arm has come to rest)
+                CatapultRelease.setPosition(RELEASE_LOCKED);
+                if (catapultTimer.milliseconds() > RESET_MS) {
+                    CatapultMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+                    CatapultMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+                    catapultState = CatapultState.IDLE;
+                }
+                break;
+        }
+    }
+
+    // Blocks until the catapult finishes its full cycle
+    private void waitForCatapult() {
+        ElapsedTime safety = new ElapsedTime();
+        safety.reset();
+        while (opModeIsActive() && catapultState != CatapultState.IDLE) {
+            updateCatapult();
+            runPID();
+            if (safety.milliseconds() > 5000) break; // paranoia
+        }
+    }
+
+    // SPINDEXER HELPERS
+    private void manualAdvance() {
+        if (isHalfway) {
+            spinTargetPosition -= HALF_CHAMBER;
+            isHalfway = false;
+        } else {
+            advanceChamber();
+        }
+    }
+
+    private void manualReverse() {
+        if (isHalfway) {
+            spinTargetPosition -= HALF_CHAMBER;
+            isHalfway = false;
+        } else {
+            reverseChamber();
+        }
+    }
+
+    private void advanceChamber() {
+        spinTargetPosition += TICKS_PER_CHAMBER;
+        chamberContents[2] = chamberContents[1];
+        chamberContents[1] = chamberContents[0];
+        chamberContents[0] = "EMPTY";
+    }
+
+    private void reverseChamber() {
+        spinTargetPosition -= TICKS_PER_CHAMBER;
+        chamberContents[0] = chamberContents[1];
+        chamberContents[1] = chamberContents[2];
+        chamberContents[2] = "EMPTY";
+    }
+
+    private void cycleChamber() {
+        spinTargetPosition += TICKS_PER_CHAMBER;
+        String temp = chamberContents[2];
+        chamberContents[2] = chamberContents[1];
+        chamberContents[1] = chamberContents[0];
+        chamberContents[0] = temp;
+    }
+
+    private void resetSpindexer() {
+        SpinDexer.setPower(0);
+        spinTargetPosition = 0;
+        SpinDexer.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        SpinDexer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        chamberContents[0] = "EMPTY";
+        chamberContents[1] = "EMPTY";
+        chamberContents[2] = "EMPTY";
+        isHalfway = false;
+        isIndexing = false;
+    }
+
+    // SAFE WAIT - keeps PIDs & catapult alive during delays
+    private void safeWait(long milliseconds) {
+        ElapsedTime waitTimer = new ElapsedTime();
+        waitTimer.reset();
+        while (opModeIsActive() && waitTimer.milliseconds() < milliseconds) {
+            runPID();
+            updateCatapult();
+        }
+    }
+
+    private void handleColorDetection() {
+        NormalizedRGBA colors = color_sensor_v3.getNormalizedColors();
+        if (colors.alpha > DETECTION_THRESHOLD) {
+            if (!color_detected_lately) {
+                Color.RGBToHSV(
+                        (int) (colors.red * 255),
+                        (int) (colors.green * 255),
+                        (int) (colors.blue * 255),
+                        hsv_values);
+
+                if (hsv_values[0] > 60 && hsv_values[0] < 200) {
+                    chamberContents[0] = "GREEN";
+                } else {
+                    chamberContents[0] = "PURPLE";
+                }
+
+                if (isFastMode && !isHalfway && !isIndexing) {
+                    advanceChamber();
+                    isIndexing = true;
+                }
+
+                color_detected_lately = true;
+            }
+        } else {
+            color_detected_lately = false;
+        }
+    }
+
+    // SPINDEXER PID
+    private void runPID() {
+        double currentPos = SpinDexer.getCurrentPosition();
+        double error = spinTargetPosition - currentPos;
+        double dt = pidTimer.seconds();
+        pidTimer.reset();
+
+        if (Math.abs(error) < 5) {
+            SpinDexer.setPower(0);
+            integralSum = 0;
+        } else if (dt > 0) {
+            integralSum += error * dt;
+            integralSum = Math.max(-100, Math.min(100, integralSum));
+            double derivative = (error - lastError) / dt;
+            double power = (error * Kp) + (integralSum * Ki) + (derivative * Kd);
+
+            if (Math.abs(error) > 10 && Math.abs(power) < 0.2) {
+                power = Math.signum(error) * 0.2;
+            }
+            power = Math.max(-0.8, Math.min(0.8, power));
+            SpinDexer.setPower(power);
+            lastError = error;
+        }
+    }
+
+    private void stopDriveMotors() {
+        Fleft.setPower(0);
+        Bleft.setPower(0);
+        Fright.setPower(0);
+        Bright.setPower(0);
+    }
+}

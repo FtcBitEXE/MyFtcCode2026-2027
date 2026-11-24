@@ -16,13 +16,13 @@ public class TestBotOpModeAuto extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        global.FrontLeft = hardwareMap.get(DcMotorEx.class, "FrontLeft");
+        global.Fleft = hardwareMap.get(DcMotorEx.class, "FrontLeft");
 
-        global.FrontRight = hardwareMap.get(DcMotorEx.class, "FrontRight");
+        global.Fright = hardwareMap.get(DcMotorEx.class, "FrontRight");
 
-        global.BackRight = hardwareMap.get(DcMotorEx.class, "BackRight");
+        global.Bright = hardwareMap.get(DcMotorEx.class, "BackRight");
 
-        global.BackLeft = hardwareMap.get(DcMotorEx.class, "BackLeft");
+        global.Bleft = hardwareMap.get(DcMotorEx.class, "BackLeft");
 
 
         driveTrain.drivePwrBased(1, 0.8);
