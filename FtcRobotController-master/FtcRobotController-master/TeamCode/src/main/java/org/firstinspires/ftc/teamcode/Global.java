@@ -53,6 +53,14 @@ public class Global {
     public int distanceMedianIndex = 0;
     public int distanceMedianCount = 0;
     public int DISTANCE_MEDIAN_SIZE = 7;
+
+
+    public static DcMotorEx Intake;
+
+    public static DcMotorEx Launch;
+
+    public static DcMotorEx Transfer;
+
     public double[] distanceMedianBuffer = new double[DISTANCE_MEDIAN_SIZE];
 
     public static final double DISTANCE_FILTER_TAU = 0.12;

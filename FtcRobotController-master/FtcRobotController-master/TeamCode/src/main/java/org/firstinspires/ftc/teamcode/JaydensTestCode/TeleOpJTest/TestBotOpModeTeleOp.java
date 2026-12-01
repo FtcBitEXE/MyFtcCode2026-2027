@@ -53,22 +53,23 @@ public class TestBotOpModeTeleOp extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
 
-        //global.FLeft = hardwareMap.get(DcMotorEx.class, "FrontLeft");
+        global.FLeft = hardwareMap.get(DcMotorEx.class, "FrontLeft");
 
-        //global.FRight = hardwareMap.get(DcMotorEx.class, "FrontRight");
+        global.FRight = hardwareMap.get(DcMotorEx.class, "FrontRight");
 
-        //global.BRight = hardwareMap.get(DcMotorEx.class, "BackRight");
+        global.BRight = hardwareMap.get(DcMotorEx.class, "BackRight");
 
        // limelight = hardwareMap.get(Limelight3A.class, "limelight");
 
         colorSensor = hardwareMap.get(NormalizedColorSensor.class, "colorSensor");
         //colorSensor2 = hardwareMap.get(NormalizedColorSensor.class, "colorSensor2");
 
-        //global.BLeft = hardwareMap.get(DcMotorEx.class, "BackLeft");
+        global.BLeft = hardwareMap.get(DcMotorEx.class, "BackLeft");
 
         //limelightScript.LimelightTune(0.75, true, false, 0.0, 0.05, 0.02, 0.002, 0.35, 0);
 
-
+        global.FRight.setDirection(DcMotorEx.Direction.REVERSE);
+        global.BRight.setDirection(DcMotorEx.Direction.REVERSE);
 
 
         waitForStart();
@@ -83,6 +84,7 @@ public class TestBotOpModeTeleOp extends LinearOpMode {
             telemetry.addData("Green", sensorScript.GetColor(colorSensor).green);
             telemetry.addData("Blue", sensorScript.GetColor(colorSensor).blue);
             telemetry.addData("Distance", SensorScript.GetDistance(distanceSensor));
+
 
             telemetry.update();
             //driveTrain.driveTeleOp(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
