@@ -16,7 +16,7 @@ public class CByteTeleOp1 extends LinearOpMode {
         //robot.checkHardwareMap(hardwareMap);
         waitForStart();
         while (opModeIsActive()){
-            robot.driveTeleOp(-gamepad1.right_stick_y, gamepad1.right_stick_x, gamepad1.left_stick_x, gamepad1.right_trigger, gamepad1.left_trigger, gamepad1.right_bumper, gamepad2.right_bumper);
+            robot.driveTeleOp(-gamepad1.right_stick_y, gamepad1.right_stick_x, gamepad1.left_stick_x, gamepad1.right_trigger, gamepad1.left_trigger, gamepad1.right_bumper, gamepad2.right_bumper, gamepad2.left_bumper, gamepad2.right_trigger, gamepad2.left_trigger);
             telemetry.addData("Fleft", global.Fleft.getCurrentPosition());
             telemetry.addData("Fright", global.Fright.getCurrentPosition());
             telemetry.addData("Bleft", global.Bleft.getCurrentPosition());
