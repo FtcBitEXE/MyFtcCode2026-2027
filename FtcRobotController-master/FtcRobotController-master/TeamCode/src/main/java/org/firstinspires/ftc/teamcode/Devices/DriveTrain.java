@@ -166,7 +166,7 @@ public class DriveTrain {
 //      |---|  \---\  |---|  \---\ |----------|  |---------/   |---|   |---|  |---|  |---|  \---\      |----------|  |---|   \------/
 //      FTC Season 2 (for me) :) :) :)
 //      KRISH Methods here:
-    public static void driveTeleOp(double y, double  x, double rx, float rt1, float lt1, boolean rb1, boolean rb2) {
+    public static void driveTeleOp(double y, double  x, double rx, float rt1, float lt1, boolean rb1, boolean rb2, boolean lb2, float rt2, float lt2) {
         global.Fleft.setPower(y + x + rx);
         global.Fright.setPower(y - x - rx);
         global.Bleft.setPower(y - x + rx);
@@ -189,14 +189,31 @@ public class DriveTrain {
             global.Transfer.setPower(0);
         }*/
 
-        if (rb1) {
-            global.Rflower.setPosition(1);//Flower thingymajigy up. On? In? Up? Working.
-            global.Lflower.setPosition(1);
+        if (lb2 && !global.lastFlower) {
+            global.flowerOn = !global.flowerOn; // Flip the state (true -> false or false -> true)
+        }
+        global.lastFlower = lb2; // Update the previous state for the next loop
+
+        if (global.flowerOn) {
+            global.Rflower.setPosition(0.6);//Flower thingymajigy up. On? In? Up? Working.
+            global.Lflower.setPosition(0.6);
         } else {
             global.Rflower.setPosition(0);//Flower thingymajigy down
             global.Lflower.setPosition(0);
         }
 /*
+        if (lb2 && !global.lastGate) {
+            global.gateOn = !global.gateOn;
+        }
+        global.lastGate = lb2;
+
+        if (global.gateOn) {
+            global.Gate.setPosition(0.15);
+        } else {
+            global.Gate.setPosition(0);
+        }
+
+
         if (gamepad2.right_bumper) {
             global.Rblocker.setPosition(1);
             global.Lblocker.setPosition(1); //Shot blocker up
@@ -214,9 +231,11 @@ public class DriveTrain {
         if (global.launcherOn) {
             global.Launch1.setPower(0.55);
             global.Launch2.setPower(0.55);
+            global.Gate.setPosition(0.15);
         } else {
             global.Launch1.setPower(0);
             global.Launch2.setPower(0);
+            global.Gate.setPosition(0);
         }
 
 
@@ -486,6 +505,7 @@ public class DriveTrain {
         global.Launch2 = hardwareMap.get(DcMotorEx.class,"LaunchR");
         global.Rflower = hardwareMap.get(Servo.class, "Rflower");
         global.Lflower = hardwareMap.get(Servo.class, "Lflower");
+        global.Gate = hardwareMap.get(Servo.class, "Gate");
         /*
         CONTROL HUB
             PORT 0 - Front Left (FL)
@@ -739,11 +759,11 @@ public class DriveTrain {
         global.Launch2 = hardwareMap.get(DcMotorEx.class, "Launch2");
         if (global.Launch2 == null) {
             throw new NullPointerException("DcMotorEx named 'Launch2' not found in hardwareMap");
-        }/*
-        global.Transfer = hardwareMap.get(DcMotorEx.class, "Transfer");
-        if (global.Transfer == null) {
-            throw new NullPointerException("DcMotorEx named 'Transfer' not found in hardwareMap");
-        }*/
+        }
+        global.Gate = hardwareMap.get(Servo.class, "Gate");
+        if (global.Gate == null) {
+            throw new NullPointerException("Servo named 'Gate' not found in hardwareMap");
+        }
         global.Rflower = hardwareMap.get(Servo.class, "Rflower");
         if (global.Rflower == null) {
             throw new NullPointerException("Servo named 'Rflower' not found in hardwareMap");

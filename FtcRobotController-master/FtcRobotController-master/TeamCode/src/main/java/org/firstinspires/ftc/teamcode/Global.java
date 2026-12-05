@@ -28,7 +28,7 @@ public class Global {
 
     public static Servo Lflower;
 
-
+    public static Servo Gate;
     public static Servo Rblocker;
 
     public static Servo Lblocker;
@@ -80,9 +80,12 @@ public class Global {
 
     public static boolean launcherOn = false;
     public static boolean lastLaunch = false;
+    public static boolean lastGate = false;
+    public static boolean gateOn = false;
+    public static boolean lastFlower = false;
+    public static boolean flowerOn = false;
     public static boolean last2A = false;
     public static boolean last2B = false;
     public static boolean last2Y = false;
-
     public static ElapsedTime loopTimer = new ElapsedTime();
 }

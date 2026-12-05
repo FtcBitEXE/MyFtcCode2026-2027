@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 public class PedroPathScript {
     
-    public static Path Path1() {
+    /*public static Path Path1() {
          final PoseFactory poseFactory = PoseFactory.degrees();
 
          final Pose start = poseFactory.of(56, 8, 90);
@@ -51,6 +51,6 @@ public class PedroPathScript {
 
          return Paths.line(point11, point12).tangent();
 
-    }
+    }*/
     
 }

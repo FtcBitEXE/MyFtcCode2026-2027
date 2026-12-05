@@ -34,14 +34,14 @@ public class STARTERBOTNOTMAINBOTTeleOp extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
 
-        global.FLeft = hardwareMap.get(DcMotorEx.class, "FrontLeft");
+        global.Fleft = hardwareMap.get(DcMotorEx.class, "FrontLeft");
 
-        global.FRight = hardwareMap.get(DcMotorEx.class, "FrontRight");
+        global.Fright = hardwareMap.get(DcMotorEx.class, "FrontRight");
 
-        global.BRight = hardwareMap.get(DcMotorEx.class, "BackRight");
+        global.Bright = hardwareMap.get(DcMotorEx.class, "BackRight");
 
 
-        global.BLeft = hardwareMap.get(DcMotorEx.class, "BackLeft");
+        global.Bleft = hardwareMap.get(DcMotorEx.class, "BackLeft");
 
         Intake = hardwareMap.get(DcMotorEx.class, "Intake");
 
@@ -57,7 +57,7 @@ public class STARTERBOTNOTMAINBOTTeleOp extends LinearOpMode {
 
         while (opModeIsActive()) {
 
-            driveTrain.driveTeleOp(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+            //driveTrain.driveTeleOp(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
             motorScript.ControlMotorPwrBased(Intake,1, gamepad1.left_bumper);
             motorScript.ControlMotorPwrBased(Intake,1, gamepad1.right_bumper);
             flyWheelScript.DoubleFlywheelPwrTeleop(Outake1, Outake2, 1, gamepad1.a);

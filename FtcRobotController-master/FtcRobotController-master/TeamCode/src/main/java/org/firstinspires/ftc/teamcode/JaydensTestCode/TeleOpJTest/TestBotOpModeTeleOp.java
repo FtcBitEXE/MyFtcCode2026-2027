@@ -53,23 +53,23 @@ public class TestBotOpModeTeleOp extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
 
-        global.FLeft = hardwareMap.get(DcMotorEx.class, "FrontLeft");
+        global.Fleft = hardwareMap.get(DcMotorEx.class, "FrontLeft");
 
-        global.FRight = hardwareMap.get(DcMotorEx.class, "FrontRight");
+        global.Fright = hardwareMap.get(DcMotorEx.class, "FrontRight");
 
-        global.BRight = hardwareMap.get(DcMotorEx.class, "BackRight");
+        global.Bright = hardwareMap.get(DcMotorEx.class, "BackRight");
 
        // limelight = hardwareMap.get(Limelight3A.class, "limelight");
 
         colorSensor = hardwareMap.get(NormalizedColorSensor.class, "colorSensor");
         //colorSensor2 = hardwareMap.get(NormalizedColorSensor.class, "colorSensor2");
 
-        global.BLeft = hardwareMap.get(DcMotorEx.class, "BackLeft");
+        global.Bleft = hardwareMap.get(DcMotorEx.class, "BackLeft");
 
         //limelightScript.LimelightTune(0.75, true, false, 0.0, 0.05, 0.02, 0.002, 0.35, 0);
 
-        global.FRight.setDirection(DcMotorEx.Direction.REVERSE);
-        global.BRight.setDirection(DcMotorEx.Direction.REVERSE);
+        global.Fright.setDirection(DcMotorEx.Direction.REVERSE);
+        global.Bright.setDirection(DcMotorEx.Direction.REVERSE);
 
 
         waitForStart();
@@ -77,9 +77,7 @@ public class TestBotOpModeTeleOp extends LinearOpMode {
 
         
         while (opModeIsActive()) {
-            telemetry.addData("tagId", global.tagId);
-            telemetry.addData("best", global.best);
-            telemetry.addData("llvaid", global.llvaid);
+
             telemetry.addData("Red", sensorScript.GetColor(colorSensor).red);
             telemetry.addData("Green", sensorScript.GetColor(colorSensor).green);
             telemetry.addData("Blue", sensorScript.GetColor(colorSensor).blue);
