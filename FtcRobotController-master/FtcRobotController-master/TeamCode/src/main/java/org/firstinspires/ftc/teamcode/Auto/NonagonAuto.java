@@ -51,13 +51,16 @@ public class NonagonAuto extends LinearOpMode {
             robot.turn(0.6, 220);
             robot.sleeep(500);
             //Insert launch code here
-            global.Launch1.setPower(0.8);
-            global.Launch2.setPower(0.8);
-            global.Transfer.setPower(1);
-            sleep(2000);
+            global.Launch1.setVelocity(1050);
+            global.Launch2.setVelocity(1050);
+            global.Gate.setPosition(0.15);
+            sleep(6000);
+            global.Intake.setPower(0.8);
+            sleep(1500);
+            global.Intake.setPower(0);
             global.Launch1.setPower(0);
             global.Launch2.setPower(0);
-            global.Transfer.setPower(0);
+            global.Gate.setPosition(0);
             //Turns to the flower to collect
             robot.turn(0.6, -565);
             robot.sleeep(500);
@@ -92,13 +95,16 @@ public class NonagonAuto extends LinearOpMode {
             robot.forward(0.6, -400);
             robot.sleeep(650);
             //Launch
-            global.Launch1.setPower(0.8);
-            global.Launch2.setPower(0.8);
-            global.Transfer.setPower(1);
+            global.Launch1.setVelocity(1050);
+            global.Launch2.setVelocity(1050);
+            global.Gate.setPosition(0.15);
             sleep(2000);
+            global.Intake.setPower(0.8);
+            sleep(1500);
+            global.Intake.setPower(0);
             global.Launch1.setPower(0);
             global.Launch2.setPower(0);
-            global.Transfer.setPower(0);
+            global.Gate.setPosition(0);
             //Move forward
             robot.forward(0.6, 400);
             robot.sleeep(650);

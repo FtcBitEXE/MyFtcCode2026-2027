@@ -154,9 +154,6 @@ public class DriveTrain {
         }
     }
 
-
-
-//
 //      |---|  /---/  |---====--\  |----------|   /---------|  |---|   |---|         |---====--\        /--------\           /------\
 //      |   | /   /   |   |  |  |  |---    ---|  |          /  |   |   |   |         |   |  |  |       /-----     \         / ,----, \
 //      |   |/   /    |   '--'  /      |  |      |    -----    |   |---|   |         |   '--'  /           _/    _/        |  |    |  |
@@ -171,12 +168,13 @@ public class DriveTrain {
         global.Fright.setPower(y - x - rx);
         global.Bleft.setPower(y - x + rx);
         global.Bright.setPower(y + x - rx);
-
+        global.Launch1.setVelocity(1050);
+        global.Launch2.setVelocity(1050);
 
         if (rt1 > 0.2) {
-            global.Intake.setPower(0.75);// INTAKE IN
+            global.Intake.setPower(0.85);// INTAKE IN
         } else if (lt1 > 0.2) {
-            global.Intake.setPower(-0.75);// INTAKE OUT. Outtake?
+            global.Intake.setPower(-0.85);// INTAKE OUT. Outtake?
         } else {
             global.Intake.setPower(0);
         }
@@ -195,10 +193,10 @@ public class DriveTrain {
         global.lastFlower = lb2; // Update the previous state for the next loop
 
         if (global.flowerOn) {
-            global.Rflower.setPosition(0.6);//Flower thingymajigy up. On? In? Up? Working.
+            global.Rflower.setPosition(0.6);//Flower thingymajigy down
             global.Lflower.setPosition(0.6);
         } else {
-            global.Rflower.setPosition(0);//Flower thingymajigy down
+            global.Rflower.setPosition(0);//Flower thingymajigy up
             global.Lflower.setPosition(0);
         }
 /*
@@ -226,15 +224,10 @@ public class DriveTrain {
             global.launcherOn = !global.launcherOn; // Flip the state (true -> false or false -> true)
         }
         global.lastLaunch = rb2; // Update the previous state for the next loop
-
         // Set motor power based on the toggle state
         if (global.launcherOn) {
-            global.Launch1.setPower(0.55);
-            global.Launch2.setPower(0.55);
             global.Gate.setPosition(0.15);
         } else {
-            global.Launch1.setPower(0);
-            global.Launch2.setPower(0);
             global.Gate.setPosition(0);
         }
 
@@ -619,8 +612,8 @@ public class DriveTrain {
     //1 is collect; 0 is hidden
     public static void flower(int pos){
         if (pos == 1){
-            global.Rflower.setPosition(1);
-            global.Lflower.setPosition(1);
+            global.Rflower.setPosition(0.6);
+            global.Lflower.setPosition(0.6);
         } else if (pos == 0) {
             global.Rflower.setPosition(0);
             global.Lflower.setPosition(0);
