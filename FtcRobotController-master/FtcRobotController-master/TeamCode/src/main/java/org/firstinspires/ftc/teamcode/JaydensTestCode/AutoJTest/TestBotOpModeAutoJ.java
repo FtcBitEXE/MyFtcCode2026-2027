@@ -1,19 +1,17 @@
 package org.firstinspires.ftc.teamcode.JaydensTestCode.AutoJTest;
 
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
-import org.firstinspires.ftc.teamcode.Devices.DriveTrain;
+import org.firstinspires.ftc.teamcode.Devices.AutoScript;
 import org.firstinspires.ftc.teamcode.Global;
 
-@Autonomous
+@Disabled
 public class TestBotOpModeAutoJ extends LinearOpMode {
 
     private Global global;
 
-    private DriveTrain driveTrain;
+    private AutoScript autoScript;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -32,19 +30,19 @@ public class TestBotOpModeAutoJ extends LinearOpMode {
         waitForStart();
         resetRuntime();
 
-        driveTrain.drivePwrBased(1, 0.8);
+        autoScript.drivePwrBased(1, 0.8);
         sleep(500);
-        driveTrain.drivePwrBased(2, 0.8);
+        autoScript.drivePwrBased(2, 0.8);
         sleep(500);
-        driveTrain.drivePwrBased(3, 0.8);
+        autoScript.drivePwrBased(3, 0.8);
         sleep(500);
-        driveTrain.drivePwrBased(4, 0.8);
+        autoScript.drivePwrBased(4, 0.8);
         sleep(500);
-        driveTrain.RotatePwrBased(true, 0.8);
+        autoScript.RotatePwrBased(true, 0.8);
         sleep(500);
-        driveTrain.RotatePwrBased(false, 0.8);
+        autoScript.RotatePwrBased(false, 0.8);
         sleep(500);
-        driveTrain.RotatePwrBased(false, 0.0);
+        autoScript.RotatePwrBased(false, 0.0);
 
         while (opModeIsActive()) {
 

@@ -1,12 +1,12 @@
 package org.firstinspires.ftc.teamcode.KrishTestCode;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.Devices.LimeLight;
+import org.firstinspires.ftc.teamcode.Devices.LimeLightScript;
 
-@TeleOp(name = "LimeTeleOp6", group = "Linear OpMode")
+@Disabled
 public class LimeTeleOp6 extends LinearOpMode {
 
     // Motors
@@ -83,7 +83,7 @@ public class LimeTeleOp6 extends LinearOpMode {
         */
 
         // Globalized Limelight init
-        LimeLight.init(hardwareMap);
+        LimeLightScript.init(hardwareMap);
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();
@@ -100,25 +100,25 @@ public class LimeTeleOp6 extends LinearOpMode {
             // Lock tag
             // Filter distance
             // Timeout handling
-            LimeLight.update(dt);
+            LimeLightScript.update(dt);
 
-            boolean llValid = LimeLight.valid;
-            double tx = LimeLight.tx;
-            double ty = LimeLight.ty;
-            double rawDist = LimeLight.rawDistanceMeters;
-            double distanceInches = LimeLight.getDistanceInches();
-            int tagId = LimeLight.tagId;
+            boolean llValid = LimeLightScript.valid;
+            double tx = LimeLightScript.tx;
+            double ty = LimeLightScript.ty;
+            double rawDist = LimeLightScript.rawDistanceMeters;
+            double distanceInches = LimeLightScript.getDistanceInches();
+            int tagId = LimeLightScript.tagId;
 
             // DRIVE & STRAFE
             double y = -gamepad1.right_stick_y;
             double x = gamepad1.right_stick_x;
             double rot = gamepad1.left_stick_x;
-
+/*
             if (autoAlign && llValid) {
-                rot = LimeLight.calculateAutoAlignTurn(dt);
+                rot = LimeLightScript.calculateAutoAlignTurn(dt);
             } else if (autoAlign && !llValid) {
                 rot = 0;
-            }
+            }*/
 
             double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rot), 1);
             //Fleft.setPower(((y + x + rot) / denominator) * speedMultiplier);
@@ -137,11 +137,11 @@ public class LimeTeleOp6 extends LinearOpMode {
 
             // LIMELIGHT TOGGLE
             if (gamepad2.b && !last2B) {
-                if (LimeLight.isEnabled()) {
-                    LimeLight.stop();
+                if (LimeLightScript.isEnabled()) {
+                    LimeLightScript.stop();
                     autoAlign = false;
                 } else {
-                    LimeLight.start();
+                    LimeLightScript.start();
                 }
             }
             last2B = gamepad2.b;
@@ -149,7 +149,7 @@ public class LimeTeleOp6 extends LinearOpMode {
             // AUTO-ALIGN TOGGLE
             if (gamepad2.a && !last2A) {
                 autoAlign = !autoAlign;
-                if (!autoAlign) LimeLight.resetLastTxError();
+                if (!autoAlign) LimeLightScript.resetLastTxError();
             }
             last2A = gamepad2.a;
 
@@ -169,17 +169,17 @@ public class LimeTeleOp6 extends LinearOpMode {
             //handleKicker();
 
             // TELEMETRY
-            telemetry.addData("Limelight", LimeLight.isEnabled() ? "ON" : "OFF");
+            telemetry.addData("Limelight", LimeLightScript.isEnabled() ? "ON" : "OFF");
             telemetry.addData("Auto Align", autoAlign ? "ON" : "OFF");
             telemetry.addData("LL Valid", llValid);
-            telemetry.addData("Locked Tag ID", LimeLight.getLockedTagId());
+            telemetry.addData("Locked Tag ID", LimeLightScript.getLockedTagId());
             telemetry.addData("Tag ID", tagId);
             telemetry.addData("tx (deg)", "%.2f", tx);
             telemetry.addData("ty (deg)", "%.2f", ty);
 
             telemetry.addData("Raw Dist (m)", rawDist > 0 ? String.format("%.3f", rawDist) : "---");
-            telemetry.addData("Filtered Dist (m)", LimeLight.getFilteredDistanceMeters() > 0
-                    ? String.format("%.3f", LimeLight.getFilteredDistanceMeters()) : "---");
+            telemetry.addData("Filtered Dist (m)", LimeLightScript.getFilteredDistanceMeters() > 0
+                    ? String.format("%.3f", LimeLightScript.getFilteredDistanceMeters()) : "---");
             telemetry.addData("Filtered Dist (in)", distanceInches > 0
                     ? String.format("%.2f", distanceInches) : "---");
 

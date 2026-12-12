@@ -8,18 +8,20 @@
 //      |---|  \---\  |---|  \---\ |----------|  |---------/   |---|   |---|  |---|  |---|  \---\      |----------|  |---|   \------/
 //      FTC Season 2 (for me) :) :) :)
 package org.firstinspires.ftc.teamcode.Auto;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import org.firstinspires.ftc.teamcode.Devices.DriveTrain;
-import org.firstinspires.ftc.teamcode.Devices.LimeLight;
+import org.firstinspires.ftc.teamcode.Devices.AutoScript;
+import org.firstinspires.ftc.teamcode.Devices.InitScript;
+import org.firstinspires.ftc.teamcode.Devices.LimeLightScript;
 import org.firstinspires.ftc.teamcode.Global;
-@Autonomous
+@Disabled
 public class SquareAuto extends LinearOpMode {
-    private static DriveTrain robot;
+    private static AutoScript robot;
     private static Global global;
-    private static LimeLight limelight;
+    private static LimeLightScript limelight;
+    private static InitScript init;
     public void runOpMode(){
-        robot.motorInit(hardwareMap);
+        init.motorInit(hardwareMap);
         telemetry.addData("Status", "Initialized");
         telemetry.update();
         waitForStart();

@@ -2,15 +2,17 @@ package org.firstinspires.ftc.teamcode.TeleOp;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import org.firstinspires.ftc.teamcode.Devices.DriveTrain;
+import org.firstinspires.ftc.teamcode.Devices.AutoScript;
+import org.firstinspires.ftc.teamcode.Devices.InitScript;
 import org.firstinspires.ftc.teamcode.Global;
 
 @TeleOp
 public class StickDriftTest extends LinearOpMode {
-    private static DriveTrain robot;
+    private static AutoScript robot;
     private static Global global;
+    private static InitScript init;
     public void runOpMode(){
-        robot.motorInit(hardwareMap);
+        init.motorInit(hardwareMap);
         //robot.checkHardwareMap(hardwareMap);
         waitForStart();
         while (opModeIsActive()){

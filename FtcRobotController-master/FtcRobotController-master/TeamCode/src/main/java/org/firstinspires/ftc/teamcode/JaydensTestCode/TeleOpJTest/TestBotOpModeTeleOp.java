@@ -1,26 +1,26 @@
 package org.firstinspires.ftc.teamcode.JaydensTestCode.TeleOpJTest;
 
 import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.Servo;
 
-import org.firstinspires.ftc.teamcode.Devices.DriveTrain;
+import org.firstinspires.ftc.teamcode.Devices.AutoScript;
 import org.firstinspires.ftc.teamcode.Devices.FlyWheelScript;
 import org.firstinspires.ftc.teamcode.Devices.SensorScript;
 import org.firstinspires.ftc.teamcode.Devices.ServoScript;
 import org.firstinspires.ftc.teamcode.Global;
 import org.firstinspires.ftc.teamcode.Devices.MotorScript;
 
-@TeleOp
+@Disabled
 public class TestBotOpModeTeleOp extends LinearOpMode {
 
     private Global global;
 
-    private DriveTrain driveTrain;
+    private AutoScript autoScript;
 
     private MotorScript motorScript;
 

@@ -9,10 +9,11 @@
 //      FTC Season 2 (for me) :) :) :)
 package org.firstinspires.ftc.teamcode.Auto;
 
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-import org.firstinspires.ftc.teamcode.Devices.DriveTrain;
+import org.firstinspires.ftc.teamcode.Devices.AutoScript;
+import org.firstinspires.ftc.teamcode.Devices.InitScript;
 import org.firstinspires.ftc.teamcode.Global;
 
 
@@ -21,15 +22,16 @@ import org.firstinspires.ftc.teamcode.Global;
 
 
 //Makes program show up in the Autonomous tab on the Driver Hub
-@Autonomous
+@Disabled
 public class NonagonAuto extends LinearOpMode {
 
-    private static DriveTrain robot;
+    private static AutoScript robot;
     private static Global global;
+    private static InitScript init;
 
     public void runOpMode(){
 
-        robot.motorInit(hardwareMap);
+        init.motorInit(hardwareMap);
 
         //Prints on driver hub "Status: Initialized"
         telemetry.addData("Status", "Initialized");

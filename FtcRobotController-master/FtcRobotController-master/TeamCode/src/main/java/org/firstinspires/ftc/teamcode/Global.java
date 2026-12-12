@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.hardware.rev.RevBlinkinLedDriver;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -78,7 +79,7 @@ public class Global {
 
     // Edge Detection
 
-    public static boolean launcherOn = false;
+    public static boolean launcherOn = true;
     public static boolean lastLaunch = false;
     public static boolean lastGate = false;
     public static boolean gateOn = false;
@@ -86,6 +87,8 @@ public class Global {
     public static boolean flowerOn = false;
     public static boolean last2A = false;
     public static boolean last2B = false;
-    public static boolean last2Y = false;
     public static ElapsedTime loopTimer = new ElapsedTime();
+
+    public static RevBlinkinLedDriver blinkin = null;
+    public static RevBlinkinLedDriver.BlinkinPattern currentPattern = null;
 }

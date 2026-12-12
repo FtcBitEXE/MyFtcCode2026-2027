@@ -10,16 +10,17 @@
 package org.firstinspires.ftc.teamcode.Auto;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import org.firstinspires.ftc.teamcode.Devices.DriveTrain;
-import org.firstinspires.ftc.teamcode.Devices.LimeLight;
+import org.firstinspires.ftc.teamcode.Devices.AutoScript;
+import org.firstinspires.ftc.teamcode.Devices.InitScript;
 import org.firstinspires.ftc.teamcode.Global;
 
 @Autonomous
 public class ForwardAuto extends LinearOpMode {
-    private static DriveTrain robot;
+    private static AutoScript robot;
     private static Global global;
+    private static InitScript init;
     public void runOpMode(){
-        robot.motorInit(hardwareMap);
+        init.motorInit(hardwareMap);
         telemetry.addData("Status", "Initialized");
         telemetry.update();
         waitForStart();

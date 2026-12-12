@@ -32,4 +32,8 @@ public class MotorScript {
             Motor.setPower(0);
         }
     }
+
+    public static void ControlMotorPwrBasedAuto(DcMotorEx Motor, double pwr) {
+            Motor.setPower(pwr);
+    }
 }

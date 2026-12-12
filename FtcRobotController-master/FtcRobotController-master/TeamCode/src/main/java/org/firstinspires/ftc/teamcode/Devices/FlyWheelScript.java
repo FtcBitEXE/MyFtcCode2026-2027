@@ -25,20 +25,24 @@ public class FlyWheelScript {
         }
     }
 
-    public static void DoubleFlywheelVel(DcMotorEx flywheel, DcMotorEx flywheel2, double targetVel, int bankVel, int maxVel, int farVel, int B_F) {
 
-        flywheel.setVelocity(bankVel);
-        if (flywheel.getVelocity() >= bankVel-50) {
-            flywheel2.setPower(1);
-        } else {
-            flywheel2.setPower(0);
-        }
-
-    }
 
     public static void DoubleFlywheelStop(DcMotorEx flywheel, DcMotorEx flywheel2) {
-        flywheel.setVelocity(0);
+        flywheel.setPower(0);
         flywheel2.setPower(0);
+    }
+
+    public static void DoubleFlywheelStart(DcMotorEx flywheel, DcMotorEx flywheel2) {
+        flywheel.setPower(1);
+        flywheel2.setPower(1);
+    }
+
+    public static void SingleFlywheelStop(DcMotorEx flywheel) {
+        flywheel.setPower(0);
+    }
+
+    public static void SingleFlywheelStart(DcMotorEx flywheel, double target) {
+        flywheel.setPower(target);
     }
     
     

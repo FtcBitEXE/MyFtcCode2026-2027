@@ -11,4 +11,8 @@ public class ServoScript {
             servo.setPosition(0);
         }
     }
+
+    public static void ServoTurnDegAuto(Servo servo, double deg) {
+        servo.setPosition(deg);
+    }
 }

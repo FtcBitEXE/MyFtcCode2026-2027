@@ -1,22 +1,22 @@
 package org.firstinspires.ftc.teamcode.STARTERBOTNOTREALBOTCODE;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
-import org.firstinspires.ftc.teamcode.Devices.DriveTrain;
+import org.firstinspires.ftc.teamcode.Devices.AutoScript;
 import org.firstinspires.ftc.teamcode.Devices.FlyWheelScript;
 import org.firstinspires.ftc.teamcode.Devices.MotorScript;
 import org.firstinspires.ftc.teamcode.Global;
 
-@TeleOp(name="REV Starter Bot Code")
+@Disabled//(name="REV Starter Bot Code")
 public class STARTERBOTNOTMAINBOTTeleOp extends LinearOpMode {
 
     //Thanks, Jayden!
     //Simplified a little bit
     double Infinity = 1.0e308;
     private Global global;
-    private DriveTrain driveTrain;
+    private AutoScript autoScript;
     private MotorScript motorScript;
     private FlyWheelScript flyWheelScript;
     private DcMotorEx Intake;
