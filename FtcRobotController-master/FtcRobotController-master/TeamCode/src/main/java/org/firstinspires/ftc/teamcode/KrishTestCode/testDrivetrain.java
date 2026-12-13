@@ -19,7 +19,7 @@ public class testDrivetrain extends LinearOpMode {
         }
         waitForStart();
         while (opModeIsActive()){
-            teleop.driveTeleOpLimelight(-gamepad1.right_stick_y, gamepad1.right_stick_x, gamepad1.left_stick_x);
+            teleop.driveTeleOpLimelight(-gamepad1.right_stick_y, gamepad1.right_stick_x, gamepad1.left_stick_x, gamepad1.right_trigger, gamepad1.left_trigger, gamepad1.right_bumper, gamepad2.right_bumper, gamepad2.left_bumper, gamepad2.right_trigger, gamepad2.left_trigger, gamepad2.b);
             telemetry.addData("Fleft", global.Fleft.getCurrentPosition());
             telemetry.addData("Fright", global.Fright.getCurrentPosition());
             telemetry.addData("Bleft", global.Bleft.getCurrentPosition());
