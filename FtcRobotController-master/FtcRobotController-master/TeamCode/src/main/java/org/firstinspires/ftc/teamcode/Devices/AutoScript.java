@@ -170,8 +170,8 @@ public class AutoScript {
         global.Bright.setPower(power);
     }
     // forward is forward, -forward is backwards
+    //int ticks = (int) (centimeters * Math.round(global.T_TO_D));
     public static void forward(double power, int ticks){
-        //int ticks = (int) (centimeters * Math.round(global.T_TO_D));
 
         global.Fleft.setTargetPosition(ticks);
         global.Fright.setTargetPosition(ticks);
@@ -186,6 +186,27 @@ public class AutoScript {
         global.Bleft.setPower(power);
         global.Bright.setPower(power);
     }
+
+    public static int inchesToTicks(double inches) {
+        return (int) Math.round(inches * global.TPI);
+    }
+
+    public static void forwardDtoT(double power, double inches) {
+        int ticks = inchesToTicks(inches);
+        global.Fleft.setTargetPosition(ticks);
+        global.Fright.setTargetPosition(ticks);
+        global.Bleft.setTargetPosition(ticks);
+        global.Bright.setTargetPosition(ticks);
+        global.Fleft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        global.Fright.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        global.Bleft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        global.Bright.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        global.Fleft.setPower(power);
+        global.Fright.setPower(power);
+        global.Bleft.setPower(power);
+        global.Bright.setPower(power);
+    }
+
     //diagonalRight can go northeast (diagonalRight) and southwest (-diagonalRight)
     public static void diagonalRight(double power, int ticks){
         global.Fleft.setTargetPosition(ticks);

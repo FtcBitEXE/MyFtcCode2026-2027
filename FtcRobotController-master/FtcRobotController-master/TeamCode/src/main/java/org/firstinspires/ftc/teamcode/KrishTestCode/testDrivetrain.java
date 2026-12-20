@@ -2,24 +2,33 @@ package org.firstinspires.ftc.teamcode.KrishTestCode;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import org.firstinspires.ftc.teamcode.Devices.AutoScript;
 import org.firstinspires.ftc.teamcode.Devices.TeleOpScript;
 import org.firstinspires.ftc.teamcode.Global;
-@Disabled
+@TeleOp
 public class testDrivetrain extends LinearOpMode {
     private static AutoScript robot;
     private static Global global;
     private static TeleOpScript teleop;
     public void runOpMode(){
-        //robot.motorInit(hardwareMap);
-        global.limelight = hardwareMap.get(Limelight3A.class, "limelight");
-        if (global.limelight == null) {
-            throw new NullPointerException("Limelight named 'limelight' not found in hardwareMap");
+        global.Fleft = hardwareMap.get(DcMotorEx.class, "Fleft");
+        global.Fright = hardwareMap.get(DcMotorEx.class, "Fright");
+        global.Bleft = hardwareMap.get(DcMotorEx.class, "Bleft");
+        global.Bright = hardwareMap.get(DcMotorEx.class, "Bright");
+        global.Fleft.setDirection(DcMotorEx.Direction.REVERSE);
+        global.Bleft.setDirection(DcMotorEx.Direction.REVERSE);
+        for (DcMotorEx m : new DcMotorEx[]{global.Fleft, global.Fright, global.Bleft, global.Bright}) {
+            m.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            m.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            m.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         }
         waitForStart();
         while (opModeIsActive()){
-            teleop.driveTeleOpLimelight(-gamepad1.right_stick_y, gamepad1.right_stick_x, gamepad1.left_stick_x, gamepad1.right_trigger, gamepad1.left_trigger, gamepad1.right_bumper, gamepad2.right_bumper, gamepad2.left_bumper, gamepad2.right_trigger, gamepad2.left_trigger, gamepad2.b);
+            teleop.simpleDriveTeleOp(-gamepad1.right_stick_y, gamepad1.right_stick_x, gamepad1.left_stick_x);
             telemetry.addData("Fleft", global.Fleft.getCurrentPosition());
             telemetry.addData("Fright", global.Fright.getCurrentPosition());
             telemetry.addData("Bleft", global.Bleft.getCurrentPosition());

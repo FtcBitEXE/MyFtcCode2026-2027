@@ -14,6 +14,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.teamcode.Devices.AutoScript;
 import org.firstinspires.ftc.teamcode.Devices.FlyWheelScript;
 import org.firstinspires.ftc.teamcode.Devices.InitScript;
+import org.firstinspires.ftc.teamcode.Devices.LimeLightScript;
 import org.firstinspires.ftc.teamcode.Devices.MotorScript;
 import org.firstinspires.ftc.teamcode.Devices.ServoScript;
 import org.firstinspires.ftc.teamcode.Global;
@@ -22,11 +23,11 @@ import org.firstinspires.ftc.teamcode.Global;
 public class TriangleAuto extends LinearOpMode {
 
     public static MotorScript motorScript;
-
     public static ServoScript servoScript;
     private static AutoScript auto;
     private static Global global;
     private static InitScript init;
+    private static LimeLightScript ll;
     public void runOpMode(){
         init.motorInit(hardwareMap);
         telemetry.addData("Status", "Initialized");
@@ -36,6 +37,8 @@ public class TriangleAuto extends LinearOpMode {
             telemetry.clearAll();
             telemetry.addData("Status", "Program Running");
             telemetry.update();
+
+            ll.wUintilLLscan(31);
 
             servoScript.ServoTurnDegAuto(global.Gate, 0);
             FlyWheelScript.FlywheelInit(global.Launch1);

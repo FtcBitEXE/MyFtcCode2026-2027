@@ -15,6 +15,14 @@ public class TeleOpScript {
     private static Global global;
     private static LimeLightScript limelight;
 
+    public static void simpleDriveTeleOp(double y, double x, double rx){
+        //Exists solely for testing purposes.
+        global.Fleft.setPower(y + x + rx);
+        global.Fright.setPower(y - x - rx);
+        global.Bleft.setPower(y - x + rx);
+        global.Bright.setPower(y + x - rx);
+    }
+
     public static void driveTeleOp(double y, double  x, double rx, float rt1, float lt1, boolean rb1, boolean rb2, boolean lb2, float rt2, float lt2, boolean b2) {
         global.Fleft.setPower(y + x + rx);
         global.Fright.setPower(y - x - rx);

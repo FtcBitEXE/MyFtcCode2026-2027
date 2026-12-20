@@ -91,4 +91,9 @@ public class Global {
 
     public static RevBlinkinLedDriver blinkin = null;
     public static RevBlinkinLedDriver.BlinkinPattern currentPattern = null;
+
+    public static final double TPR = 384.5;
+    public static final double WHEEL_DIAMETER_INCHES = 96.0 / 25.4; // ~3.78 in
+    public static final double TPI = TPR / (Math.PI * WHEEL_DIAMETER_INCHES); // ~32.38
+
 }
