@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.Devices.TeleOpScript;
 import org.firstinspires.ftc.teamcode.Global;
 @TeleOp
 public class testDrivetrain extends LinearOpMode {
-    private static AutoScript robot;
+    private static AutoScript auto;
     private static Global global;
     private static TeleOpScript teleop;
     public void runOpMode(){
@@ -29,10 +29,10 @@ public class testDrivetrain extends LinearOpMode {
         waitForStart();
         while (opModeIsActive()){
             teleop.simpleDriveTeleOp(-gamepad1.right_stick_y, gamepad1.right_stick_x, gamepad1.left_stick_x);
-            telemetry.addData("Fleft", global.Fleft.getCurrentPosition());
-            telemetry.addData("Fright", global.Fright.getCurrentPosition());
-            telemetry.addData("Bleft", global.Bleft.getCurrentPosition());
-            telemetry.addData("Bright", global.Bright.getCurrentPosition());
+            telemetry.addData("Fleft", auto.ticksToInches(global.Fleft.getCurrentPosition()));
+            telemetry.addData("Fright", auto.ticksToInches(global.Fright.getCurrentPosition()));
+            telemetry.addData("Bleft", auto.ticksToInches(global.Bleft.getCurrentPosition()));
+            telemetry.addData("Bright", auto.ticksToInches(global.Bright.getCurrentPosition()));
             telemetry.update();
         }
     }

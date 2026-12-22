@@ -1,12 +1,16 @@
 package org.firstinspires.ftc.teamcode.Devices;
 
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.linearOpMode;
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
+
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.teamcode.Global;
 
@@ -49,6 +53,15 @@ public class LimeLightScript {
 
     private static final ElapsedTime distanceTimer = new ElapsedTime();
 
+
+    private static LinearOpMode linearOpMode;
+    private static Telemetry telemetry;
+
+    public static void init(LinearOpMode opMode) {
+        linearOpMode = opMode;
+        telemetry = opMode.telemetry;
+        init(opMode.hardwareMap);
+    }
 
 
     public static void init(HardwareMap hardwareMap) {
@@ -252,6 +265,8 @@ public class LimeLightScript {
         int tagId2 = getLLtagID();
         while (linearOpMode.opModeIsActive() && !(tagId2 == LLtag)) {
             tagId2 = getLLtagID();
+            telemetry.addData("Scanning:", getLLtagID());
+            telemetry.update();
         }
     }
 

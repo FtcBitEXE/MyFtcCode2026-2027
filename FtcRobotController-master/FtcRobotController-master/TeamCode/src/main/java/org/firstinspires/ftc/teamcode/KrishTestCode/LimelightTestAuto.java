@@ -8,7 +8,6 @@
 //      |---|  \---\  |---|  \---\ |----------|  |---------/   |---|   |---|  |---|  |---|  \---\      |----------|  |---|   \------/
 //      FTC Season 2 (for me) :) :) :)
 package org.firstinspires.ftc.teamcode.KrishTestCode;
-import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
@@ -19,11 +18,10 @@ import org.firstinspires.ftc.teamcode.Global;
 public class LimelightTestAuto extends LinearOpMode {
     private static Global global;
     private static LimeLightScript ll;
+
+
     public void runOpMode(){
-        global.limelight = hardwareMap.get(Limelight3A.class, "limelight");
-        if (global.limelight == null) {
-            throw new NullPointerException("Limelight named 'limelight' not found in hardwareMap");
-        }
+        ll.init(this);
         telemetry.addData("Status", "Initialized");
         telemetry.update();
         waitForStart();

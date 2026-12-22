@@ -191,6 +191,10 @@ public class AutoScript {
         return (int) Math.round(inches * global.TPI);
     }
 
+    public static int ticksToInches(double ticks){
+        return (int) Math.round(ticks / global.TPI);
+    }
+
     public static void forwardDtoT(double power, double inches) {
         int ticks = inchesToTicks(inches);
         global.Fleft.setTargetPosition(ticks);
