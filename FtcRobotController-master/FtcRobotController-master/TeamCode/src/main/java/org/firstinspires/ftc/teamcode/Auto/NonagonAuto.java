@@ -57,9 +57,6 @@ public class NonagonAuto extends LinearOpMode {
             global.Launch2.setVelocity(1050);
             global.Gate.setPosition(0.15);
             sleep(6000);
-            global.Intake.setPower(0.8);
-            sleep(1500);
-            global.Intake.setPower(0);
             global.Launch1.setPower(0);
             global.Launch2.setPower(0);
             global.Gate.setPosition(0);
@@ -100,10 +97,7 @@ public class NonagonAuto extends LinearOpMode {
             global.Launch1.setVelocity(1050);
             global.Launch2.setVelocity(1050);
             global.Gate.setPosition(0.15);
-            sleep(2000);
-            global.Intake.setPower(0.8);
-            sleep(1500);
-            global.Intake.setPower(0);
+            sleep(6000);
             global.Launch1.setPower(0);
             global.Launch2.setPower(0);
             global.Gate.setPosition(0);

@@ -21,7 +21,7 @@ public class LimelightTestAuto extends LinearOpMode {
 
 
     public void runOpMode(){
-        ll.init(this);
+        ll.init(hardwareMap);
         telemetry.addData("Status", "Initialized");
         telemetry.update();
         waitForStart();
@@ -29,7 +29,7 @@ public class LimelightTestAuto extends LinearOpMode {
             telemetry.clearAll();
             telemetry.addData("Status", "Program Running");
             telemetry.update();
-            ll.wUintilLLscan(31);
+            ll.wUintilLLscanMultiple(this, 15, 30, 31, 32, 33);
             telemetry.clearAll();
             telemetry.addData("Status", "Program Ended");
             telemetry.update();

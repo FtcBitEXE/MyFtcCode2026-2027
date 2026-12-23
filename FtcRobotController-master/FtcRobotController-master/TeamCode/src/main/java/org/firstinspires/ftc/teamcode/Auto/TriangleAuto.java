@@ -38,7 +38,7 @@ public class TriangleAuto extends LinearOpMode {
             telemetry.addData("Status", "Program Running");
             telemetry.update();
 
-            ll.wUintilLLscan(31);
+            ll.wUintilLLscan(this, 31, 15);
 
             servoScript.ServoTurnDegAuto(global.Gate, 0);
             FlyWheelScript.FlywheelInit(global.Launch1);

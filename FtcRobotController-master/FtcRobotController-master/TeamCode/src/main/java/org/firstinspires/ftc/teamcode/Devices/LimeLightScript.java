@@ -54,15 +54,6 @@ public class LimeLightScript {
     private static final ElapsedTime distanceTimer = new ElapsedTime();
 
 
-    private static LinearOpMode linearOpMode;
-    private static Telemetry telemetry;
-
-    public static void init(LinearOpMode opMode) {
-        linearOpMode = opMode;
-        telemetry = opMode.telemetry;
-        init(opMode.hardwareMap);
-    }
-
 
     public static void init(HardwareMap hardwareMap) {
         Global.limelight = hardwareMap.get(Limelight3A.class, "limelight");
@@ -157,19 +148,19 @@ public class LimeLightScript {
     public static int    getLockedTagId()            { return lockedTagId; }
 
     // Auto-align
-    public static double calculateAutoAlignTurn(double tx, double dt) {
-        double error = tx - global.TX_TARGET;
+    public static double calculateAutoAlignTurn(double dt) {
+        double error = tx - TX_TARGET;
 
-        if (Math.abs(error) < global.TX_DEADBAND) {
-            global.lastTxError = error;
+        if (Math.abs(error) < TX_DEADBAND) {
+            lastTxError = error;
             return 0;
         }
 
-        double derivative = (error - global.lastTxError) / Math.max(dt, 0.001);
-        double turn = (global.AUTO_ALIGN_KP * error) + (global.AUTO_ALIGN_KD * derivative);
+        double derivative = (error - lastTxError) / Math.max(dt, 0.001);
+        double turn = (AUTO_ALIGN_KP * error) + (AUTO_ALIGN_KD * derivative);
+        turn = Math.max(-AUTO_ALIGN_MAX_TURN, Math.min(AUTO_ALIGN_MAX_TURN, turn));
 
-        turn = Math.max(-global.AUTO_ALIGN_MAX_TURN, Math.min(global.AUTO_ALIGN_MAX_TURN, turn));
-        global.lastTxError = error;
+        lastTxError = error;
         return turn;
     }
 
@@ -178,11 +169,10 @@ public class LimeLightScript {
     }
 
     // Internals
-    public static LLResultTypes.FiducialResult getBestTag(LLResult result, int lockedTagId) {
+    private static LLResultTypes.FiducialResult getBestTag(LLResult result, int lockedTagId) {
         List<LLResultTypes.FiducialResult> tags = result.getFiducialResults();
         if (tags == null || tags.isEmpty()) return null;
 
-        // Keep the same tag when possible so distance does not jump between tags.
         if (lockedTagId != -1) {
             for (LLResultTypes.FiducialResult tag : tags) {
                 if (tag.getFiducialId() == lockedTagId) {
@@ -193,84 +183,115 @@ public class LimeLightScript {
 
         LLResultTypes.FiducialResult best = null;
         double bestScore = Double.MAX_VALUE;
-
         for (LLResultTypes.FiducialResult tag : tags) {
-            double txOffset = Math.abs(tag.getTargetXDegrees() - global.TX_TARGET);
-            double score = txOffset;
-
-            if (score < bestScore) {
-                bestScore = score;
+            double txOffset = Math.abs(tag.getTargetXDegrees() - TX_TARGET);
+            if (txOffset < bestScore) {
+                bestScore = txOffset;
                 best = tag;
             }
         }
-
         return best;
     }
 
     public static void updateDistanceFilter(double rawDistanceMeters, double dt, int tagId) {
-        global.distanceTimer.reset();
+        distanceTimer.reset();
 
-        // If the tag changed, start the filter fresh.
-        if (tagId != global.lastDistanceTagId) {
+        if (tagId != lastDistanceTagId) {
             resetDistanceFilter();
-            global.lastDistanceTagId = tagId;
+            lastDistanceTagId = tagId;
         }
 
-        global.distanceMedianBuffer[global.distanceMedianIndex] = rawDistanceMeters;
-        global.distanceMedianIndex = (global.distanceMedianIndex + 1) % global.DISTANCE_MEDIAN_SIZE;
+        distanceMedianBuffer[distanceMedianIndex] = rawDistanceMeters;
+        distanceMedianIndex = (distanceMedianIndex + 1) % DISTANCE_MEDIAN_SIZE;
+        if (distanceMedianCount < DISTANCE_MEDIAN_SIZE) distanceMedianCount++;
 
-        if (global.distanceMedianCount < global.DISTANCE_MEDIAN_SIZE) {
-            global.distanceMedianCount++;
-        }
+        double median = median(distanceMedianBuffer, distanceMedianCount);
 
-        double median = median(global.distanceMedianBuffer, global.distanceMedianCount);
-
-        if (global.filteredDistanceMeters <= 0) {
-            global.filteredDistanceMeters = median;
+        if (filteredDistanceMeters <= 0) {
+            filteredDistanceMeters = median;
             return;
         }
 
-        // Ignore sudden impossible jumps unless they persist.
-        if (Math.abs(median - global.filteredDistanceMeters) > global.MAX_DISTANCE_JUMP_METERS) {
+        if (Math.abs(median - filteredDistanceMeters) > MAX_DISTANCE_JUMP_METERS) {
             return;
         }
 
-        double alpha = 1.0 - Math.exp(-Math.max(dt, 0.001) / global.DISTANCE_FILTER_TAU);
-        global.filteredDistanceMeters += alpha * (median - global.filteredDistanceMeters);
+        double alpha = 1.0 - Math.exp(-Math.max(dt, 0.001) / DISTANCE_FILTER_TAU);
+        filteredDistanceMeters += alpha * (median - filteredDistanceMeters);
     }
-
 
     public static double median(double[] values, int count) {
         if (count <= 0) return -1;
-
         double[] copy = Arrays.copyOf(values, count);
         Arrays.sort(copy);
-
-        if (count % 2 == 1) {
-            return copy[count / 2];
-        } else {
-            return (copy[count / 2 - 1] + copy[count / 2]) / 2.0;
-        }
+        if (count % 2 == 1) return copy[count / 2];
+        return (copy[count / 2 - 1] + copy[count / 2]) / 2.0;
     }
 
     public static void resetDistanceFilter() {
-        global.distanceMedianCount = 0;
-        global.distanceMedianIndex = 0;
-        global.filteredDistanceMeters = -1;
-        global.distanceTimer.reset();
-        global.lastDistanceTagId = -1;
+        distanceMedianCount = 0;
+        distanceMedianIndex = 0;
+        filteredDistanceMeters = -1;
+        distanceTimer.reset();
+        lastDistanceTagId = -1;
     }
 
-    public static void wUintilLLscan(int LLtag){
-        int tagId2 = getLLtagID();
-        while (linearOpMode.opModeIsActive() && !(tagId2 == LLtag)) {
-            tagId2 = getLLtagID();
-            telemetry.addData("Scanning:", getLLtagID());
-            telemetry.update();
+    public static void wUintilLLscan(LinearOpMode opMode, int LLtag, double timeoutSeconds) {
+        if (!enabled) {
+            start();
+        }
+
+        ElapsedTime timeoutTimer = new ElapsedTime();
+        ElapsedTime loopTimer = new ElapsedTime();
+
+        while (opMode.opModeIsActive() && timeoutTimer.seconds() < timeoutSeconds) {
+            double dt = loopTimer.seconds();
+            loopTimer.reset();
+
+            lockedTagId = LLtag;
+            update(dt);
+
+            if (valid && tagId == LLtag || timeoutTimer.seconds() >= timeoutSeconds) {
+                break;
+            }
         }
     }
 
-    public static int getLLtagID(){
+    public static void wUintilLLscanMultiple(LinearOpMode opMode, double timeoutSeconds, int... targetTags) {
+        if (!enabled) {
+            start();
+        }
+
+        ElapsedTime timeoutTimer = new ElapsedTime();
+        ElapsedTime loopTimer = new ElapsedTime();
+
+        lockedTagId = -1;
+
+        while (opMode.opModeIsActive() && timeoutTimer.seconds() < timeoutSeconds) {
+            double dt = loopTimer.seconds();
+            loopTimer.reset();
+
+            update(dt);
+
+            if (valid) {
+                boolean foundTag = false;
+                for (int target : targetTags) {
+                    if (tagId == target) {
+                        lockedTagId = target;
+                        foundTag = true;
+                        break;
+                    }
+                }
+
+                if (foundTag) {
+                    break;
+                }
+            }
+        }
+    }
+
+
+    public static int getTag(){
         return tagId;
     }
 
